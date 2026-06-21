@@ -151,7 +151,7 @@ with tab1:
         paper_bgcolor="#0F1320",
         legend=dict(font=dict(color="#C9CDD9"), bgcolor="rgba(0,0,0,0)"),
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     col_a, col_b = st.columns(2)
     with col_a:
@@ -164,7 +164,7 @@ with tab1:
             font_color="#C9CDD9", height=320, margin=dict(l=0, r=10, t=10, b=10),
             yaxis_title="", xaxis_title="Violations",
         )
-        st.plotly_chart(fig_vt, use_container_width=True)
+        st.plotly_chart(fig_vt, width="stretch")
     with col_b:
         st.markdown("**Violations by Hour of Day**")
         hr = violations["hour"].value_counts().sort_index().reset_index()
@@ -175,7 +175,7 @@ with tab1:
             font_color="#C9CDD9", height=320, margin=dict(l=0, r=10, t=10, b=10),
             xaxis_title="Hour", yaxis_title="Violations",
         )
-        st.plotly_chart(fig_hr, use_container_width=True)
+        st.plotly_chart(fig_hr, width="stretch")
 
 # ====================== TAB 2: PATROL PRIORITY LIST =========================
 with tab2:
@@ -198,8 +198,8 @@ with tab2:
         return f"background-color: {color}22; color: {color}; font-weight: 600;"
 
     st.dataframe(
-        table.head(50).style.applymap(style_tier, subset=["Priority"]).format({"CIS": "{:.1f}"}),
-        use_container_width=True, height=560,
+        table.head(50).style.map(style_tier, subset=["Priority"]).format({"CIS": "{:.1f}"}),
+        width="stretch", height=560,
     )
 
     st.download_button(
@@ -239,16 +239,16 @@ with tab3:
         xaxis_title="Predicted violations (next 7 days)", yaxis_title="",
         legend=dict(font=dict(color="#C9CDD9")),
     )
-    st.plotly_chart(fig_fc, use_container_width=True)
+    st.plotly_chart(fig_fc, width="stretch")
 
     st.markdown("**Forecast table**")
     fc_display = fc_top[["junction_name", "police_station", "predicted_next_7day_violations", "CIS", "priority_tier"]].copy()
     fc_display.columns = ["Junction / Location", "Police Station", "Predicted Violations (7d)", "CIS", "Priority"]
     st.dataframe(
-        fc_display.style.applymap(style_tier, subset=["Priority"]).format(
+        fc_display.style.map(style_tier, subset=["Priority"]).format(
             {"Predicted Violations (7d)": "{:.0f}", "CIS": "{:.1f}"}
         ),
-        use_container_width=True,
+        width="stretch",
     )
 
 # ======================= TAB 4: HOTSPOT DEEP-DIVE ============================
@@ -286,7 +286,7 @@ with tab4:
             paper_bgcolor="#0F1320", plot_bgcolor="#0F1320", font_color="#C9CDD9",
             height=260, margin=dict(l=0, r=10, t=10, b=10),
         )
-        st.plotly_chart(fig_comp, use_container_width=True)
+        st.plotly_chart(fig_comp, width="stretch")
 
         col1, col2 = st.columns(2)
         with col1:
@@ -298,7 +298,7 @@ with tab4:
             fig1.update_layout(paper_bgcolor="#0F1320", font_color="#C9CDD9", height=320,
                                margin=dict(l=0, r=0, t=10, b=10),
                                legend=dict(font=dict(size=10)))
-            st.plotly_chart(fig1, use_container_width=True)
+            st.plotly_chart(fig1, width="stretch")
         with col2:
             st.markdown("**Time-of-Day Pattern**")
             hr = v_sub["hour"].value_counts().sort_index().reset_index()
@@ -306,7 +306,7 @@ with tab4:
             fig2 = px.bar(hr, x="hour", y="count", color_discrete_sequence=["#DC2626"])
             fig2.update_layout(paper_bgcolor="#0F1320", plot_bgcolor="#0F1320",
                                font_color="#C9CDD9", height=320, margin=dict(l=0, r=10, t=10, b=10))
-            st.plotly_chart(fig2, use_container_width=True)
+            st.plotly_chart(fig2, width="stretch")
 
         fc_row = forecast[forecast["cluster_id"] == cid]
         if len(fc_row) > 0:
