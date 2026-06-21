@@ -255,13 +255,23 @@ with tab3:
 with tab4:
     st.subheader("Hotspot Deep-Dive")
 
-    hotspot_options = filtered.sort_values("rank")["junction_name"] + " — " + filtered["police_station"]
-    hotspot_map = dict(zip(hotspot_options, filtered["cluster_id"]))
+    sorted_filtered = filtered.sort_values("rank").reset_index(drop=True)
+    # Many hotspots share the same junction_name/police_station label (e.g. multiple
+    # "No Junction" clusters under one station), which previously caused the dropdown
+    # to silently collapse them into one entry and select an arbitrary low-CIS cluster.
+    # Including rank + CIS makes every entry unique and lets users find high-impact
+    # hotspots directly from the label instead of guessing.
+    hotspot_options = (
+        "#" + sorted_filtered["rank"].astype(str) + "  "
+        + sorted_filtered["junction_name"] + " — " + sorted_filtered["police_station"]
+        + "  (CIS " + sorted_filtered["CIS"].round(1).astype(str) + ")"
+    )
+    hotspot_map = dict(zip(hotspot_options, sorted_filtered["cluster_id"]))
 
     if len(hotspot_map) == 0:
         st.warning("No hotspots match current filters.")
     else:
-        selected_label = st.selectbox("Select a hotspot to inspect", list(hotspot_map.keys()))
+        selected_label = st.selectbox("Select a hotspot to inspect (sorted by priority rank)", list(hotspot_map.keys()))
         cid = hotspot_map[selected_label]
         h_row = hotspots[hotspots["cluster_id"] == cid].iloc[0]
         v_sub = violations[violations["cluster_id"] == cid]
